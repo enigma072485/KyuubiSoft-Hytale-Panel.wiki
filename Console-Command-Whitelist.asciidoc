@@ -1,0 +1,96 @@
+# Console Command Whitelist
+
+Important: Not every plugin needs console access. Many plugin commands are intended for in-game use and should be granted through LuckPerms rather than added to the panel whitelist.
+
+## Overview
+
+KyuubiSoft Panel uses a command whitelist to control which console commands may be executed through the web panel.
+
+The whitelist is enforced before commands reach the Hytale server. A command may work perfectly in-game but still be blocked by the panel if it is not explicitly allowed.
+
+Example error:
+`+Command not allowed. Use /help for available commands.+`
+
+This does not mean the plugin command is invalid. It usually means the command is missing from the panel whitelist.
+
+## How Console Commands Work
+Console commands follow this flow:
+
+`+Browser
+    ↓
+Panel API
+    ↓
+Command Validation
+    ↓
+Command Whitelist
+    ↓
+Docker STDIN
+    ↓
+Hytale Server+`
+
+If a command is not present in the whitelist, it never reaches the server.
+
+## Whitelist Location in the REPO
+
+Files must be modified in the repo and then must be committed and then re-deployed to work. Meaning you must fork or clone the repo to do this.
+
+File: `+manager/backend/src/utils/sanitize.ts+`
+
+Whitelist definition:
+
+`+const ALLOWED_COMMAND_PREFIXES = [
+  '/kick',
+  '/ban',
+  '/say',
+  '/version',
+  ...
+];+`
+
+## Adding Plugin Commands
+
+When installing a plugin that requires console access, add its command prefix to: `+ALLOWED_COMMAND_PREFIXES+`
+
+Example:
+
+`+const ALLOWED_COMMAND_PREFIXES = [
+  '/kick',
+  '/ban',
+  '/say',
+  '/version',
+  // Plugin commands
+  '/lp',
+  '/luckperms',
+  '/server',
+];+`
+
+After modifying the whitelist:
+
+Commit the changes in the repo and then pull and deploy the new changes in Portainer, or whatever method you are using.
+
+# Example: LuckPerms (Console access needed for Editor Authorization)
+
+LuckPerms commands were blocked by the whitelist until the following entries were added:
+
+`+'/lp',
+'/luckperms',+`
+
+After adding them:
+
+`+/luckperms version
+/lp user <USERNAME> info
+/lp trusteditor ####-####+`
+
+# Security Notes
+
+The whitelist exists to provide an additional security layer.
+
+If a panel account is compromised, only explicitly approved console commands can be executed through the web interface.
+
+The whitelist does not affect:
+
+`+In-game commands
+LuckPerms permissions
+Player permissions+`
+
+Commands executed directly in-game are controlled by Hytale and LuckPerms, not by the panel whitelist.
+
